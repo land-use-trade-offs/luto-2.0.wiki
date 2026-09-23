@@ -1,6 +1,6 @@
 # How the Model Works
 
-Each simulation step (2010 → 2020, 2020 → 2025, …) is one linear program: starting from the land use of the previous step, choose the land use of the next step that maximises profit (or minimises cost) while every constraint holds.
+Each simulation step, from one year in `SIM_YEARS` to the next (annual, 5-yearly or any other spacing), is one linear program: starting from the land use of the previous step, choose the land use of the next step that maximises profit (or minimises cost) while every constraint holds.
 
 ```
 load_data()                 input/ → Data: spatial layers, economics inputs, targets

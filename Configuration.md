@@ -9,7 +9,7 @@ The defaults shown are the values in `settings.py` today.
 | Setting | Default | Meaning |
 |---|---|---|
 | `RESFACTOR` | `5` | Spatial resolution: 1 is full resolution (about 1 km cells); n keeps every n-th cell in each direction. The biggest lever on run time and memory |
-| `SIM_YEARS` | `2020, 2025, …, 2050` | The target years. The base year 2010 is always added as the starting point |
+| `SIM_YEARS` | `2020, 2025, …, 2050` | The target years: any list, e.g. annual (`list(range(2011, 2051))`) or 5-yearly. The base year 2010 is always added as the starting point, and each step runs from one listed year to the next |
 | `OBJECTIVE` | `'maxprofit'` | `'maxprofit'` (revenue − cost) or `'mincost'` |
 
 ## Climate and demand

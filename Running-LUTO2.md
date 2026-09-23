@@ -9,7 +9,7 @@ data = sim.load_data()      # reads input/ at the resolution set by settings.RES
 data = sim.run(data=data)   # solves every step in settings.SIM_YEARS, then writes the outputs
 ```
 
-`run` always starts from the base year (2010), even if `SIM_YEARS` doesn't list it. It solves one step after another (2010 → 2020, 2020 → 2025, …), and each solved year becomes the starting point of the next. Each run gets its own directory, `output/<timestamp>_RF<resfactor>_<first>-<last>/`, which holds the logs, the per-year outputs and the report (see [[Outputs and the Report]]).
+`run` always starts from the base year (2010), even if `SIM_YEARS` doesn't list it. It solves one step after another, from each year in the list to the next (with the default list: 2010 → 2020, 2020 → 2025, …; with an annual list such as `list(range(2011, 2051))`: 2010 → 2011, 2011 → 2012, …), and each solved year becomes the starting point of the next. Each run gets its own directory, `output/<timestamp>_RF<resfactor>_<first>-<last>/`, which holds the logs, the per-year outputs and the report (see [[Outputs and the Report]]).
 
 `load_data` is the slow part at low `RESFACTOR`. You can reuse one `Data` object for several `run` calls with the same resolution and input settings.
 
