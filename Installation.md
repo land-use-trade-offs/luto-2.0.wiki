@@ -30,7 +30,7 @@ All pinned versions come from `requirements.yml`. If you update an existing envi
 
 Get a licence from gurobi.com and install the `gurobi.lic` file where Gurobi looks for it (see Gurobi's licence documentation). On a cluster that uses a token server, point `GRB_LICENSE_FILE` at the licence file in your job scripts.
 
-LUTO2 solves with Gurobi only. CPLEX is planned as a second engine, and the `cplex` / `docplex` packages are already in `requirements.yml`. No code uses them yet, and there is no setting to choose an engine.
+LUTO2 solves with Gurobi today. We're working on support for other engines, such as IBM CPLEX and NVIDIA cuOpt; see [Other solving engines](How-the-Model-Works#other-solving-engines-in-progress). The `cplex` / `docplex` packages are already in `requirements.yml`, but no code uses them yet and there's no setting to choose an engine.
 
 ## 4. Get the input data
 

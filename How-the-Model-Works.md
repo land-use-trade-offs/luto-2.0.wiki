@@ -76,6 +76,25 @@ Coefficients are handled in three ways:
 
 The rescale factor of each row is kept, so shadow prices are converted back to real units exactly.
 
+## Other solving engines (in progress)
+
+We're working on letting a run solve with engines other than Gurobi:
+
+| Engine | What it is | Why it's useful for LUTO |
+|---|---|---|
+| **IBM CPLEX** | A commercial LP / MIP solver on the CPU (the engine the original LUTO used) | A second commercial engine: a cross-check on Gurobi's answers and numerics, and an option where a CPLEX licence is available instead of a Gurobi one |
+| **NVIDIA cuOpt** | An open-source, GPU-accelerated optimisation engine | Its first-order LP method (PDLP) scales to very large models on a GPU. That suits full-resolution years, where barrier's memory and run time are the limit. It solves to a looser default precision than barrier |
+
+The array build is what makes this practical. Each year's model reaches the solver as plain arrays:
+- the variable table (bounds)
+- one scipy sparse matrix `A`
+- the row table (targets and senses)
+- the objective vector
+
+A new engine therefore needs only a small adapter in `luto/solvers/solver.py`. Everything that builds the model (`col_builder`, `row_builder`, `row_bounds`) and reads the solution back (`post_solve`) stays the same. The `.mps` file saved before every solve also loads directly in other engines, which is how their results are compared with Gurobi's.
+
+Status: Gurobi is still the only engine a run uses. There's no engine setting yet, and the `cplex` / `docplex` packages in `requirements.yml` aren't used by the model.
+
 ## After the solve
 
 `post_solve` scatters the solution back into the cell × land-use arrays. `store_solution` then records the year: its land-use map, the shares, production (computed exactly as the demand rows count it), GHG, and the objective value. The solved year becomes the base of the next step.
