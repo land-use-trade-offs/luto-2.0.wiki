@@ -2,7 +2,7 @@
 
 LUTO2 is an integrated land-system model for Australia. It finds the spatial arrangement of land use and land management that best meets climate, biodiversity, food and water goals, cell by cell, from the 2010 base year to any year up to 2100: annually, every 5 years (the default, 2020–2050), or any other list of years you choose. Each step is a linear program solved with Gurobi: maximise profit (or minimise cost) subject to demand, emissions, water, biodiversity and renewable-energy targets.
 
-LUTO2 was developed by Deakin University and Climateworks Centre, with research contributions from CSIRO. It underpins Climateworks' Land Use Futures program, and its technical development is led by Professor Brett Bryan (Deakin University). It follows the original LUTO model, which CSIRO developed between 2010 and 2015.
+LUTO2 was developed by Deakin University and Climateworks Centre. It underpins Climateworks' Land Use Futures program, and its technical development is led by Professor Brett Bryan (Deakin University). It follows the original LUTO model, which CSIRO developed between 2010 and 2015.
 
 ## Start here
 
