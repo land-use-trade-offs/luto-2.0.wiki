@@ -2,10 +2,11 @@
 
 How the optimisation model is formulated and built: the array path, the column and row tables, gates.
 
-14 entries, newest first. Back to the [[Research Log]].
+15 entries, newest first. Back to the [[Research Log]].
 
 | Date | Entry |
 |---|---|
+| 2026-09-30 | Three engines on one step: a GPU barrier that is three times faster, until the species targets arrive |
 | 2026-09-22 | Constraints as a matrix plus a row table, and every reader as a query on that table |
 | 2026-09-22 | A full-trajectory profile after the row-table work: faster build, but the memory peak moved |
 | 2026-09-17 | A readability pass on the model builder: one mask per block, and a pair of handles for every subset |
@@ -20,6 +21,46 @@ How the optimisation model is formulated and built: the array path, the column a
 | 2026-07-30 | The coarse-resolution land-use map over-labelled every land use through its gap fill |
 | 2026-07-10 | Choosing how to correct policy accounting for folded land-use fractions |
 | 2026-07-02 | Three formulations before the flow-based transition model held: infeasible, unbounded, then min-cost flow |
+
+---
+
+### 2026-09-30 — Three engines on one step: a GPU barrier that is three times faster, until the species targets arrive
+
+**Question.** LUTO solves every year with Gurobi's CPU barrier followed by crossover. Would another engine be faster on the same model: IBM CPLEX on the CPU, NVIDIA cuOpt's barrier on a GPU, or Gurobi's own GPU method (PDHG)? And does the answer change as biodiversity targets are added?
+
+**What was tried.**
+- One RESFACTOR 5 step, 2010 to 2050, built by LUTO and solved by each engine at LUTO's tolerances (feasibility 1e-6, optimality 1e-2, barrier convergence 1e-5) on 32 CPU threads and an NVIDIA L40S (46 GB).
+- Five target sets: the defaults (demand, GHG, GBF2, water); then GBF3 and GBF4; then 20 GBF8 species; then renewables; then 100 GBF8 species.
+- cuOpt fed from the saved model file and, separately, straight from LUTO's arrays (the active rows of `A`, the row table's right-hand sides and senses, the column bounds and the objective), with its solution read back through LUTO's own `post_solve`.
+- Two hybrids: cuOpt's barrier point handed to Gurobi as a start, so that only Gurobi's crossover would run.
+
+**What went wrong or surprised us.**
+- Gurobi's GPU method (PDHG) never converged on any model in 30 minutes, although it kept the GPU at 100 %.
+- cuOpt's own crossover was projected to take about a day; Gurobi's takes minutes.
+- cuOpt's row duals are wrong when its presolve is on (signs flipped, or lost for rows it turns into bounds). With the presolve off the duals are right, but its barrier stalls on LUTO's model. This blocked both hybrids, and would give wrong shadow prices.
+- A start set on a Gurobi model with pending changes is silently ignored; `update()` must come first.
+- Adding biodiversity targets made Gurobi *faster*. Binding GBF3 and GBF4 targets break the ties in a very degenerate optimum, and crossover fell from 204 s to 25 s. 20 GBF8 species cut the barrier from 167 to 105 iterations, for reasons not yet pinned down.
+- Turning renewables on crashed the row builder: xarray stores `None` as NaN in an object array, so a "no state" cell slipped through as a float.
+
+**What was found.**
+
+| Targets | Gurobi CPU | CPLEX CPU | cuOpt GPU barrier |
+|---|---|---|---|
+| Defaults | 768 s | 704 s | 215 s |
+| + GBF3 and GBF4 | 592 s | 886 s | 221 s |
+| + 20 GBF8 species | 491 s | 932 s | fails |
+| + 100 GBF8 species and renewables | numerical trouble | not run | does not fit the GPU |
+
+- Without GBF8, cuOpt's barrier is 2.7 to 3.6 times faster than Gurobi and needs about 14 GB of GPU memory. Its point is feasible to about 1e-6 and within 0.03 % of the optimum. The land-use map matched Gurobi's in 99.4 % of cells, but about 133 thousand cell shares were left below 1 %, against 51 with Gurobi, because no crossover tidies the solution to a vertex.
+- Only cuOpt's barrier point is usable without crossover: Gurobi's and CPLEX's barrier end points still violate rows by 0.01 to 0.3.
+- Every GBF8 species adds about 1.4 M nonzeros in dense rows, and with any GBF8 rows every cuOpt linear system failed (numerical error, no convergence, or out of memory).
+- Handing the model to cuOpt from LUTO's arrays took 0.5 s, against 28 s to build it in Gurobi.
+- CPLEX was 8 % faster than Gurobi without biodiversity targets, and 1.5 to 1.9 times slower with them.
+
+**What changed.**
+- No engine setting yet. The array build proved to plug into a second engine with no change to `col_builder`, `row_builder` or `post_solve`. The renewable row builder now keeps only state names that are strings.
+
+**Lesson.** A faster engine is only faster on the models it can solve: benchmark it across the target sets a study will actually use, and check the parts of its answer LUTO reads besides the objective (shares, duals), not the solve time alone.
 
 ---
 

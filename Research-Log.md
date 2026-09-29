@@ -2,7 +2,7 @@
 
 LUTO2 is the result of a lot of trial and error. This log records it: the questions we asked while building and running the model, what we tried, what went wrong or surprised us, what we found, and what changed in the code as a result. It is meant for anyone who wants to understand *why* LUTO2 works the way it does, not just what the code does today.
 
-It covers 130 investigations from 2026-05-02 to 2026-09-22, drawn from our internal investigation notes and study projects. Client- and project-specific details (names, regions, run labels, scenario results) are left out; what remains is the method, the model behaviour and the lessons.
+It covers 131 investigations from 2026-05-02 to 2026-09-30, drawn from our internal investigation notes and study projects. Client- and project-specific details (names, regions, run labels, scenario results) are left out; what remains is the method, the model behaviour and the lessons.
 
 ## How to read an entry
 
@@ -19,7 +19,7 @@ Some entries record conclusions that a later entry overturned; they say so. Read
 
 | Theme | Entries | About |
 |---|---|---|
-| [[Solver and model building\|Research-Log-Solver-and-model-building]] | 14 | How the optimisation model is formulated and built: the array path, the column and row tables, gates. |
+| [[Solver and model building\|Research-Log-Solver-and-model-building]] | 15 | How the optimisation model is formulated and built: the array path, the column and row tables, gates. |
 | [[Transitions and economics\|Research-Log-Transitions-and-economics]] | 33 | How land changes and what it costs: transition costs, blended vs exact models, the fold, GHG of transitions. |
 | [[Numerics and infeasibility\|Research-Log-Numerics-and-infeasibility]] | 23 | Why solves failed or stalled, false infeasibility, bounds, scaling, and how infeasibility was diagnosed. |
 | [[Biodiversity targets and data\|Research-Log-Biodiversity-targets-and-data]] | 18 | GBF2/3/4/8 targets and their data: masks, habitat layers, target setting, what binds and why. |
@@ -32,6 +32,7 @@ Some entries record conclusions that a later entry overturned; they say so. Read
 
 | Date | Theme | Entry |
 |---|---|---|
+| 2026-09-30 | [[Solver and model building\|Research-Log-Solver-and-model-building]] | Three engines on one step: a GPU barrier that is three times faster, until the species targets arrive |
 | 2026-09-22 | [[Output writing and reporting\|Research-Log-Output-writing-and-reporting]] | Reported production quietly excluded small land-use shares that the solver counted |
 | 2026-09-22 | [[Solver and model building\|Research-Log-Solver-and-model-building]] | Constraints as a matrix plus a row table, and every reader as a query on that table |
 | 2026-09-22 | [[Solver and model building\|Research-Log-Solver-and-model-building]] | A full-trajectory profile after the row-table work: faster build, but the memory peak moved |

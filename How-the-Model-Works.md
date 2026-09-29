@@ -83,7 +83,7 @@ We're working on letting a run solve with engines other than Gurobi:
 | Engine | What it is | Why it's useful for LUTO |
 |---|---|---|
 | **IBM CPLEX** | A commercial LP / MIP solver on the CPU (the engine the original LUTO used) | A second commercial engine: a cross-check on Gurobi's answers and numerics, and an option where a CPLEX licence is available instead of a Gurobi one |
-| **NVIDIA cuOpt** | An open-source, GPU-accelerated optimisation engine | Its first-order LP method (PDLP) scales to very large models on a GPU. That suits full-resolution years, where barrier's memory and run time are the limit. It solves to a looser default precision than barrier |
+| **NVIDIA cuOpt** | An open-source, GPU-accelerated optimisation engine | Its GPU barrier solves a RESFACTOR 5 year about three times faster than Gurobi when no GBF8 targets are set. Its first-order method (PDLP) is meant to scale to very large models, such as full-resolution years, at a looser precision |
 
 The array build is what makes this practical. Each year's model reaches the solver as plain arrays:
 - the variable table (bounds)
@@ -94,6 +94,13 @@ The array build is what makes this practical. Each year's model reaches the solv
 A new engine therefore needs only a small adapter in `luto/solvers/solver.py`. Everything that builds the model (`col_builder`, `row_builder`, `row_bounds`) and reads the solution back (`post_solve`) stays the same. The `.mps` file saved before every solve also loads directly in other engines, which is how their results are compared with Gurobi's.
 
 Status: Gurobi is still the only engine a run uses. There's no engine setting yet, and the `cplex` / `docplex` packages in `requirements.yml` aren't used by the model.
+
+First benchmark (2026-09-30; one RESFACTOR 5 step, 2010 to 2050, 32 CPU threads and an NVIDIA L40S; details in the [[Research Log|Research-Log-Solver-and-model-building]]):
+- **cuOpt's GPU barrier** took 215 to 221 s where Gurobi took 592 to 768 s, on the models without GBF8, using about 14 GB of GPU memory. It runs no crossover, so its solution leaves more small (< 1 %) land-use shares, and its row duals (shadow prices) are not reliable yet. With GBF8 species targets it failed.
+- **CPLEX** was 8 % faster than Gurobi without biodiversity targets and 1.5 to 1.9 times slower with them.
+- **Gurobi's GPU method (PDHG)** did not converge on any of the models.
+
+So Gurobi stays the engine for production runs; cuOpt is a candidate for fast exploratory runs without GBF8.
 
 ## After the solve
 
